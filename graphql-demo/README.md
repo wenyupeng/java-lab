@@ -8,7 +8,7 @@ React UI
    | Apollo Client
    | GraphQL Query / Mutation
    v
-Spring Boot :8080/graphql
+Spring Boot :8081/graphql
    |
    | QueryMapping / MutationMapping / SchemaMapping
    v
@@ -74,13 +74,13 @@ mvn spring-boot:run
 GraphQL API:
 
 ```text
-http://localhost:8080/graphql
+http://localhost:8081/graphql
 ```
 
 GraphiQL:
 
 ```text
-http://localhost:8080/graphiql
+http://localhost:8081/graphiql
 ```
 
 ## 3. Start the React frontend

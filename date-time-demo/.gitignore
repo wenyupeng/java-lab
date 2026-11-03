@@ -1,0 +1,11 @@
+target/
+out-*.txt
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

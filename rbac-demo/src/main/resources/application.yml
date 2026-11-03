@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: rbac-demo
+  config:
+    import: optional:file:./.local-auth/jwt.properties
+  main:
+    banner-mode: "off"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/repair_system}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+    show-sql: true
+  sql:
+    init:
+      mode: never
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  address: 127.0.0.1
+  port: ${SERVER_PORT:18081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: false
+    disable-swagger-default-url: true
+app:
+  web-origins: http://localhost:18081,http://127.0.0.1:18081
+  auth:
+    issuer: rbac-demo
+    audience: rbac-demo-client
+    access-token-ttl: PT15M # the ISO 8601 duration format
+    session-ttl: P7D # P means Period
+    private-key: ${AUTH_JWT_PRIVATE_KEY:}
+    public-key: ${AUTH_JWT_PUBLIC_KEY:}
+    refresh-cookie-secure: false
+    trusted-proxy-addresses: []
+    login-window: PT15M # T means Time
+    max-login-failures-per-user: 5
+    max-login-failures-per-source: 20
+logging:
+  level:
+    com.jiuze.repair: DEBUG

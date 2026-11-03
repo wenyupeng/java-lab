@@ -1,0 +1,6 @@
+target/
+.local-auth/
+.data/
+.idea/
+*.iml
+.env
