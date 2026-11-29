@@ -114,6 +114,7 @@ public class IdentityManagementService {
     @Transactional
     public UserView createUser(CurrentUserPrincipal principal, CreateUserRequest request) {
         authorization.require(principal, "user:manage");
+
         passwordPolicy.validate(request.temporaryPassword());
         String username = request.username().strip().toLowerCase(Locale.ROOT);
         if (users.existsByUsername(username)) throw conflict("用户名已存在");
@@ -168,8 +169,10 @@ public class IdentityManagementService {
                         && userRoles.findEnabledRoleCodesByUserId(id).equals(List.of("VISITOR"))
                         && rolePermissions.findCurrentGrantsByUserId(id).isEmpty();
         user.touch();
+
         userRoles.deleteByIdUserId(user.getId());
         selectedRoles.forEach(role -> userRoles.save(new AppUserRole(user.getId(), role.getId())));
+
         if (!pendingVisitor) revokeSessions(user.getId(), "ROLES_CHANGED");
         audit(
                 principal,
@@ -184,10 +187,12 @@ public class IdentityManagementService {
     public UserView resetPassword(
             CurrentUserPrincipal principal, UUID id, ResetPasswordRequest request) {
         authorization.require(principal, "user:manage");
+
         passwordPolicy.validate(request.temporaryPassword());
         AppUser user = users.findByIdForUpdate(id).orElseThrow(() -> userNotFound(id));
         requireVersion(user.getVersion(), request.version(), "用户");
         user.changePasswordHash(passwordEncoder.encode(request.temporaryPassword()), true);
+
         revokeSessions(user.getId(), "PASSWORD_RESET_BY_ADMIN");
         audit(principal, "USER_PASSWORD_RESET", "USER", user.getId(), "管理员重置临时密码");
         return toUser(user);

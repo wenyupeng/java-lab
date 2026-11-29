@@ -33,14 +33,18 @@ public class SecurityConfig {
     private static final Set<String> CSRF_PROTECTED_PATHS =
             Set.of("/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout");
 
+    private static boolean requiresAuthCsrf(HttpServletRequest request) {
+        String requestPath = request.getRequestURI().substring(request.getContextPath().length());
+        return HttpMethod.POST.matches(request.getMethod()) && CSRF_PROTECTED_PATHS.contains(requestPath);
+    }
+
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             DatabaseJwtAuthenticationConverter jwtAuthenticationConverter,
             RestAuthenticationEntryPoint authenticationEntryPoint,
             RestAccessDeniedHandler accessDeniedHandler,
-            CookieCsrfTokenRepository csrfTokens)
-            throws Exception {
+            CookieCsrfTokenRepository csrfTokens) throws Exception {
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);
 
@@ -52,14 +56,12 @@ public class SecurityConfig {
                         csrf ->
                                 csrf.csrfTokenRepository(csrfTokens)
                                         .csrfTokenRequestHandler(csrfHandler)
-                                        .requireCsrfProtectionMatcher(
-                                                SecurityConfig::requiresAuthCsrf))
+                                        .requireCsrfProtectionMatcher(SecurityConfig::requiresAuthCsrf))
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(
-                        errors ->
-                                errors.authenticationEntryPoint(authenticationEntryPoint)
-                                        .accessDeniedHandler(accessDeniedHandler))
+                        errors -> errors.authenticationEntryPoint(authenticationEntryPoint)
+                                .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(
                         auth ->
                                 auth.requestMatchers(HttpMethod.OPTIONS, "/**")
@@ -93,12 +95,6 @@ public class SecurityConfig {
                                                         jwt.jwtAuthenticationConverter(
                                                                 jwtAuthenticationConverter)))
                 .build();
-    }
-
-    private static boolean requiresAuthCsrf(HttpServletRequest request) {
-        String requestPath = request.getRequestURI().substring(request.getContextPath().length());
-        return HttpMethod.POST.matches(request.getMethod())
-               && CSRF_PROTECTED_PATHS.contains(requestPath);
     }
 
     @Bean

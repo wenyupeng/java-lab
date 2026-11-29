@@ -19,11 +19,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.jiuze.repair.auth.service.AuthUserViewFactory.getStringDataScopeMap;
 
 @Component
-public class DatabaseJwtAuthenticationConverter
-        implements Converter<Jwt, AbstractAuthenticationToken> {
+public class DatabaseJwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
     private final AppUserRepository users;
     private final AuthSessionRepository sessions;
@@ -52,6 +56,7 @@ public class DatabaseJwtAuthenticationConverter
             if (!user.isEnabled() || !session.getUserId().equals(userId) || !session.isActiveAt(OffsetDateTime.now())) {
                 throw invalid();
             }
+
             List<String> roles = userRoles.findEnabledRoleCodesByUserId(userId);
             Map<String, DataScope> permissions = mergePermissions(grants.findCurrentGrantsByUserId(userId));
             List<SimpleGrantedAuthority> authorities = new ArrayList<>();
@@ -79,17 +84,7 @@ public class DatabaseJwtAuthenticationConverter
     }
 
     private static Map<String, DataScope> mergePermissions(List<GrantedPermission> grants) {
-        Map<String, DataScope> result = new LinkedHashMap<>();
-        for (GrantedPermission grant : grants) {
-            result.merge(
-                    grant.code(),
-                    grant.dataScope(),
-                    (left, right) ->
-                            left == DataScope.ALL || right == DataScope.ALL
-                                    ? DataScope.ALL
-                                    : DataScope.ASSIGNED);
-        }
-        return result;
+        return getStringDataScopeMap(grants);
     }
 
     private static OAuth2AuthenticationException invalid() {

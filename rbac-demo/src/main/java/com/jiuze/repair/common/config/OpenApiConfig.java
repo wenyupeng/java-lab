@@ -5,13 +5,15 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
-import java.util.List;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.List;
+
 @Configuration
 public class OpenApiConfig {
+
     @Bean
     OpenAPI repairOpenApi() {
         return new OpenAPI()
@@ -21,8 +23,8 @@ public class OpenApiConfig {
                                 .version("v1")
                                 .description(
                                         "调试步骤：先执行 POST /api/v1/auth/login，再将返回的 accessToken 填入右上角 Authorize（无需 Bearer 前缀），然后调用业务接口。"
-                                                + "登录、刷新、退出会自动获取并携带 CSRF 令牌。首次登录如需改密，请执行 change-password 后重新登录。"
-                                                + "刷新后需用新的 accessToken 更新 Authorize；退出后请清除授权。此 Demo 使用维修系统已有的本地密码账户。"))
+                                        + "登录、刷新、退出会自动获取并携带 CSRF 令牌。首次登录如需改密，请执行 change-password 后重新登录。"
+                                        + "刷新后需用新的 accessToken 更新 Authorize；退出后请清除授权。此 Demo 使用维修系统已有的本地密码账户。"))
                 .components(
                         new Components()
                                 .addSecuritySchemes(

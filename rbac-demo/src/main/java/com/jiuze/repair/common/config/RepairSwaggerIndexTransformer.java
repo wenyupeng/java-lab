@@ -1,8 +1,6 @@
 package com.jiuze.repair.common.config;
 
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import org.springdoc.core.properties.SwaggerUiConfigProperties;
 import org.springdoc.core.properties.SwaggerUiOAuthProperties;
 import org.springdoc.core.providers.ObjectMapperProvider;
@@ -15,11 +13,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.resource.ResourceTransformerChain;
 import org.springframework.web.servlet.resource.TransformedResource;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
 @Component
 @ConditionalOnProperty(
         name = {"springdoc.swagger-ui.enabled", "springdoc.api-docs.enabled"},
         matchIfMissing = true)
 public class RepairSwaggerIndexTransformer extends SwaggerIndexPageTransformer {
+
     private static final String INITIALIZER = "SwaggerUIBundle({";
     private final String authScript;
 
@@ -27,17 +29,14 @@ public class RepairSwaggerIndexTransformer extends SwaggerIndexPageTransformer {
             SwaggerUiConfigProperties config,
             SwaggerUiOAuthProperties oauth,
             SwaggerWelcomeCommon welcome,
-            ObjectMapperProvider objectMapper)
-            throws IOException {
+            ObjectMapperProvider objectMapper) throws IOException {
         super(config, oauth, welcome, objectMapper);
-        authScript =
-                new ClassPathResource("swagger/swagger-auth.js")
-                        .getContentAsString(StandardCharsets.UTF_8);
+        authScript = new ClassPathResource("swagger/swagger-auth.js")
+                .getContentAsString(StandardCharsets.UTF_8);
     }
 
     @Override
-    public Resource transform(
-            HttpServletRequest request, Resource resource, ResourceTransformerChain chain)
+    public Resource transform(HttpServletRequest request, Resource resource, ResourceTransformerChain chain)
             throws IOException {
         Resource transformed = super.transform(request, resource, chain);
         if (!"swagger-initializer.js".equals(resource.getFilename())) return transformed;
@@ -47,11 +46,11 @@ public class RepairSwaggerIndexTransformer extends SwaggerIndexPageTransformer {
         }
         String result =
                 authScript
-                        + "\n"
-                        + script.replace(
-                                INITIALIZER,
-                                INITIALIZER
-                                        + "\n    requestInterceptor: repairSwaggerRequestInterceptor,");
+                + "\n"
+                + script.replace(
+                        INITIALIZER,
+                        INITIALIZER
+                        + "\n    requestInterceptor: repairSwaggerRequestInterceptor,");
         return new TransformedResource(transformed, result.getBytes(StandardCharsets.UTF_8));
     }
 }

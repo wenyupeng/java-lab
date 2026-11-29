@@ -9,6 +9,10 @@ import jakarta.persistence.Table;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * Although we can use @ManyToMany here, but when it comes to the dataScope, it would a little complex, you need to consider
+ * many things, So use @EmbeddedId here is a better way to represent the relationship between role and permission
+ */
 @Entity
 @Table(name = "app_role_permissions")
 public class AppRolePermission {

@@ -12,6 +12,10 @@ import org.springframework.data.repository.query.Param;
 public interface AppUserRoleRepository extends JpaRepository<AppUserRole, UserRoleId> {
     List<AppUserRole> findByIdUserId(UUID userId);
 
+    /**
+     * clearAutomatically: clear the context of persistenceContext, prevent to use the dirty data
+     * flushAutomatically: flush the context of persistenceContext to db, in order to keep the sequence of batch sql
+     */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("delete from AppUserRole ur where ur.id.userId = :userId")
     void deleteByIdUserId(@Param("userId") UUID userId);

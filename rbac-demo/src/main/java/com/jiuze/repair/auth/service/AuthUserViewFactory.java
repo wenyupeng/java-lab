@@ -44,6 +44,10 @@ public class AuthUserViewFactory {
     }
 
     public static Map<String, DataScope> merge(List<GrantedPermission> grants) {
+        return getStringDataScopeMap(grants);
+    }
+
+    public static Map<String, DataScope> getStringDataScopeMap(List<GrantedPermission> grants) {
         Map<String, DataScope> result = new LinkedHashMap<>();
         for (GrantedPermission grant : grants) {
             result.merge(
